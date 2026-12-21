@@ -9,11 +9,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Ambil kode
+        run: git clone --depth 1 https://github.com/${{ github.repository }}.git src
 
       - name: Ekstrak proyek
         run: |
-          unzip -q CloneAppFree.zip
+          unzip -q src/CloneAppFree.zip
           ls CloneAppFree
 
       - uses: actions/setup-java@v4
@@ -32,7 +33,12 @@ jobs:
       - name: Ganti nama APK
         run: cp CloneAppFree/app/build/outputs/apk/debug/app-debug.apk Clone-App-Free.apk
 
+      - name: Buat checksum SHA-256
+        run: sha256sum Clone-App-Free.apk | tee Clone-App-Free.apk.sha256
+
       - uses: actions/upload-artifact@v4
         with:
           name: Clone-App-Free
-          path: Clone-App-Free.apk
+          path: |
+            Clone-App-Free.apk
+            Clone-App-Free.apk.sha256
